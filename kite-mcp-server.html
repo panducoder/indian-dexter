@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zerodha Kite MCP Server — Complete Assessment</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --text-secondary: #64748b;
+    --kite-orange: #e85d1f;
+    --kite-orange-light: #fff7ed;
+    --kite-dark: #1e293b;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --border: #e2e8f0;
+    --code-bg: #f1f5f9;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .header .logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: var(--kite-orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 800;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .header h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .header .meta {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+  }
+  .header .meta a { color: var(--blue); text-decoration: none; }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--kite-orange);
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--kite-orange);
+  }
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  p { margin-bottom: 1rem; }
+  strong { font-weight: 700; }
+  ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+  li { margin-bottom: 0.35rem; }
+  code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    background: var(--code-bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+  /* Health stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+  @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .stat .value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--kite-orange);
+  }
+  .stat .label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.25rem;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+  }
+  th {
+    background: var(--code-bg);
+    font-weight: 600;
+    text-align: left;
+    padding: 0.55rem 0.7rem;
+    border-bottom: 2px solid var(--border);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+  td {
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:hover td { background: #f8fafc; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .b-green { background: var(--green-bg); color: var(--green); }
+  .b-red { background: var(--red-bg); color: var(--red); }
+  .b-blue { background: var(--blue-bg); color: var(--blue); }
+  .b-orange { background: var(--kite-orange-light); color: var(--kite-orange); }
+
+  /* Tool category cards */
+  .tool-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 1rem 0;
+    overflow: hidden;
+  }
+  .tool-section-header {
+    background: var(--code-bg);
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tool-section-header .count {
+    background: var(--kite-orange);
+    color: white;
+    border-radius: 999px;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .tool-section table { margin: 0; }
+  .tool-section td, .tool-section th { padding: 0.5rem 1rem; }
+
+  /* Can / Cannot */
+  .can-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  @media (max-width: 600px) { .can-grid { grid-template-columns: 1fr; } }
+  .can-box, .cannot-box {
+    border-radius: 10px;
+    padding: 1.25rem;
+  }
+  .can-box {
+    background: var(--green-bg);
+    border: 1px solid #bbf7d0;
+  }
+  .can-box h3 { color: var(--green); margin-top: 0; }
+  .cannot-box {
+    background: var(--red-bg);
+    border: 1px solid #fecaca;
+  }
+  .cannot-box h3 { color: var(--red); margin-top: 0; }
+  .can-box li, .cannot-box li { font-size: 0.9rem; margin-bottom: 0.3rem; }
+
+  /* Architecture role */
+  .arch-box {
+    background: var(--kite-dark);
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    line-height: 2;
+  }
+  .arch-box .yes { color: #4ade80; }
+  .arch-box .no { color: #f87171; }
+  .arch-box .arrow { color: #94a3b8; }
+
+  /* Gem callout */
+  .gem {
+    background: linear-gradient(135deg, var(--kite-orange-light), #fffbeb);
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .gem h3 { color: var(--kite-orange); margin-top: 0; }
+
+  .footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">K</div>
+  <div>
+    <h1>Zerodha Kite MCP Server</h1>
+    <div class="meta">
+      Official Zerodha project &bull; Go &bull; MIT License &bull;
+      <a href="https://github.com/zerodha/kite-mcp-server">github.com/zerodha/kite-mcp-server</a>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat"><div class="value">219</div><div class="label">Stars</div></div>
+  <div class="stat"><div class="value">80</div><div class="label">Forks</div></div>
+  <div class="stat"><div class="value">22</div><div class="label">Tools</div></div>
+  <div class="stat"><div class="value">39</div><div class="label">Open Issues</div></div>
+</div>
+
+<p>Created February 2025, last pushed December 2025. Essentially a single-developer project by <strong>Rohan Verma</strong> (Zerodha engineer). Functional and in active use.</p>
+
+<hr>
+
+<!-- TOOL INVENTORY -->
+<h2>Complete Tool Inventory</h2>
+
+<div class="tool-section">
+  <div class="tool-section-header">Authentication <span class="count">1</span></div>
+  <table>
+    <tr><td><code>login</code></td><td>Generates Kite authorization URL. Start here.</td></tr>
+  </table>
+</div>
+
+<div class="tool-section">
+  <div class="tool-section-header">Portfolio &amp; Account <span class="count">7</span></div>
+  <table>
+    <tr><td><code>get_profile</code></td><td>User name, email, products, exchanges</td></tr>
+    <tr><td><code>get_margins</code></td><td>Account funds: available, used margins</td></tr>
+    <tr><td><code>get_holdings</code></td><td>Equity holdings (paginated)</td></tr>
+    <tr><td><code>get_positions</code></td><td>Day and net positions</td></tr>
+    <tr><td><code>get_orders</code></td><td>All orders</td></tr>
+    <tr><td><code>get_trades</code></td><td>Trade history</td></tr>
+    <tr><td><code>get_mf_holdings</code></td><td>Mutual fund holdings</td></tr>
+  </table>
+</div>
+
+<div class="tool-section">
+  <div class="tool-section-header">Market Data <span class="count">6</span></div>
+  <table>
+    <tr><td><code>get_quotes</code></td><td>Full snapshot: OHLC, volume, OI, bid/ask depth. <strong>Up to 500 instruments per call.</strong></td></tr>
+    <tr><td><code>get_ltp</code></td><td>Latest trading price only</td></tr>
+    <tr><td><code>get_ohlc</code></td><td>Open, High, Low, Close</td></tr>
+    <tr><td><code>get_historical_data</code></td><td>Historical candles (minute to daily). Params: <code>instrument_token</code>, <code>from_date</code>, <code>to_date</code>, <code>interval</code></td></tr>
+    <tr><td><code>search_instruments</code></td><td>Search full instruments master. Filter by <code>id</code>, <code>name</code>, <code>tradingsymbol</code>, <code>isin</code>, <code>underlying</code></td></tr>
+    <tr><td><code>get_gtts</code></td><td>Active GTT (Good Till Triggered) orders</td></tr>
+  </table>
+</div>
+
+<div class="tool-section">
+  <div class="tool-section-header">Order Queries <span class="count">2</span></div>
+  <table>
+    <tr><td><code>get_order_history</code></td><td>State transitions for a specific order</td></tr>
+    <tr><td><code>get_order_trades</code></td><td>Trades executed against a specific order</td></tr>
+  </table>
+</div>
+
+<div class="tool-section">
+  <div class="tool-section-header">Trading Actions <span class="count">6</span> <span class="badge b-red">Excluded in hosted version</span></div>
+  <table>
+    <tr><td><code>place_order</code></td><td>Place regular / CO / AMO / iceberg / auction orders</td></tr>
+    <tr><td><code>modify_order</code></td><td>Modify existing order (quantity, price, type)</td></tr>
+    <tr><td><code>cancel_order</code></td><td>Cancel an order</td></tr>
+    <tr><td><code>place_gtt_order</code></td><td>Place GTT order (single or two-leg)</td></tr>
+    <tr><td><code>modify_gtt_order</code></td><td>Modify GTT order</td></tr>
+    <tr><td><code>delete_gtt_order</code></td><td>Delete GTT order</td></tr>
+  </table>
+</div>
+
+<hr>
+
+<!-- HISTORICAL DATA -->
+<h2>Historical Data</h2>
+
+<table>
+  <thead><tr><th>Interval</th><th>Options</th><th>Historical Depth</th></tr></thead>
+  <tbody>
+    <tr><td>Minute candles</td><td><code>minute</code>, <code>3minute</code>, <code>5minute</code>, <code>10minute</code>, <code>15minute</code>, <code>30minute</code>, <code>60minute</code></td><td>Up to 60 days</td></tr>
+    <tr><td>Daily candles</td><td><code>day</code></td><td>Up to ~20 years</td></tr>
+  </tbody>
+</table>
+
+<p>Supports continuous futures (<code>continuous: true</code>) and open interest (<code>oi: true</code>).</p>
+<p><strong>Requires <code>instrument_token</code></strong> &mdash; get it from <code>search_instruments</code> first.</p>
+
+<hr>
+
+<!-- INSTRUMENTS MASTER -->
+<div class="gem">
+  <h3>The Hidden Gem: Instruments Master</h3>
+  <p>The MCP server downloads the complete instruments list daily from <code>api.kite.trade/instruments.json</code> at 8:00 AM IST. This covers <strong>every tradable instrument</strong> across NSE, BSE, MCX, NFO, BFO.</p>
+  <p><strong>Fields per instrument:</strong></p>
+  <ul>
+    <li><strong>Identifiers:</strong> instrument_token, exchange_token, tradingsymbol, ISIN, exchange</li>
+    <li><strong>Pricing:</strong> last_price, strike_price, tick_size, upper/lower circuit limits</li>
+    <li><strong>Trading:</strong> lot_size, multiplier, max_order_quantity, freeze_quantity</li>
+    <li><strong>Classification:</strong> instrument_type, segment, series</li>
+    <li><strong>Temporal:</strong> expiry, exercise_date, issue_date, listing_date, maturity_date</li>
+  </ul>
+  <p style="margin-bottom:0;"><strong>Why this matters:</strong> This is the <strong>best available mapping resource</strong> for Indian tickers. Search by ISIN &rarr; get NSE symbol, BSE code, instrument tokens, lot sizes, circuit limits. Solves the ticker mapping problem for all other data sources.</p>
+</div>
+
+<hr>
+
+<!-- CAN / CANNOT -->
+<h2>Capabilities Assessment</h2>
+
+<div class="can-grid">
+  <div class="can-box">
+    <h3>What It CAN Do</h3>
+    <ol>
+      <li>Real-time market quotes (LTP, OHLC, full depth)</li>
+      <li>Historical price candles (minute to daily)</li>
+      <li>Ticker resolution (search by ISIN, symbol, name)</li>
+      <li>Portfolio awareness (holdings, positions)</li>
+      <li>Trade execution (self-hosted only)</li>
+      <li>GTT order management</li>
+    </ol>
+  </div>
+  <div class="cannot-box">
+    <h3>What It CANNOT Do</h3>
+    <ol>
+      <li>Fundamental data (financials, earnings)</li>
+      <li>Corporate actions (dividends, splits)</li>
+      <li>News / announcements</li>
+      <li>Analyst estimates</li>
+      <li>Insider trading data</li>
+      <li>Promoter holdings</li>
+      <li>Earnings call transcripts</li>
+      <li>MF scheme search / NAV history</li>
+      <li>Option greeks</li>
+      <li>Real-time WebSocket streaming</li>
+    </ol>
+  </div>
+</div>
+
+<hr>
+
+<!-- DEPLOYMENT -->
+<h2>Deployment Options</h2>
+
+<table>
+  <thead><tr><th>Mode</th><th>How</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="badge b-green">Hosted</span></td>
+      <td><code>mcp.kite.trade/mcp</code></td>
+      <td>Zero setup. <strong>Trading tools excluded</strong> for safety.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-blue">HTTP</span></td>
+      <td><code>APP_MODE=http</code></td>
+      <td>REST on localhost:8080. Full access including trading.</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-blue">SSE</span></td>
+      <td><code>APP_MODE=sse</code></td>
+      <td>Server-Sent Events endpoint</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-blue">stdio</span></td>
+      <td><code>APP_MODE=stdio</code></td>
+      <td>Direct Claude Desktop integration</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-orange">Hybrid</span></td>
+      <td><code>APP_MODE=hybrid</code></td>
+      <td>Both <code>/mcp</code> and <code>/sse</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Hosted:</strong> No API keys needed. User clicks a Kite login link and grants access.<br>
+<strong>Self-hosted:</strong> Requires Kite Connect developer account (Rs 2,000/month) + <code>KITE_API_KEY</code> and <code>KITE_API_SECRET</code> env vars.</p>
+
+<hr>
+
+<!-- RATE LIMITS -->
+<h2>Rate Limits</h2>
+<p>Inherited from Kite Connect API (MCP server adds no throttling):</p>
+<table>
+  <thead><tr><th>Endpoint</th><th>Limit</th></tr></thead>
+  <tbody>
+    <tr><td>Quotes</td><td>1 req/sec (up to 500 instruments per request)</td></tr>
+    <tr><td>Historical data</td><td>3 req/sec</td></tr>
+    <tr><td>Orders</td><td>10 req/sec</td></tr>
+    <tr><td>Other</td><td>10 req/sec</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ARCHITECTURE ROLE -->
+<h2>Role in Indian Dexter Architecture</h2>
+
+<p>The Kite MCP server fits as the <strong>Market Data Subagent's backend</strong>:</p>
+
+<div class="arch-box">
+  <span class="yes">&#10004;</span> Price data (real-time + historical) <span class="arrow">&rarr;</span> Market reaction analysis<br>
+  <span class="yes">&#10004;</span> Instruments master (with ISIN) <span class="arrow">&rarr;</span> Ticker resolution for all subagents<br>
+  <span class="yes">&#10004;</span> Portfolio holdings <span class="arrow">&rarr;</span> "Scan my portfolio" queries<br>
+  <span class="yes">&#10004;</span> Trade execution <span class="arrow">&rarr;</span> Act on insights (self-hosted only)<br>
+  <br>
+  <span class="no">&#10008;</span> Fundamentals <span class="arrow">&rarr;</span> Need yfinance / nselib / BSE XBRL<br>
+  <span class="no">&#10008;</span> Insider trades <span class="arrow">&rarr;</span> Need BSE scraper<br>
+  <span class="no">&#10008;</span> Analyst estimates <span class="arrow">&rarr;</span> Need Wisesheets / Trendlyne<br>
+  <span class="no">&#10008;</span> Filings / Reports <span class="arrow">&rarr;</span> Need BSE/MCA + PDF parsing<br>
+  <span class="no">&#10008;</span> Transcripts <span class="arrow">&rarr;</span> Need Screener.in scraping<br>
+  <span class="no">&#10008;</span> Macro data <span class="arrow">&rarr;</span> Need MoSPI API
+</div>
+
+<div class="gem">
+  <h3>Two Key Wins</h3>
+  <p><strong>1. Ticker Mapping:</strong> The instruments master solves the ticker mapping problem that every other data source needs. Search by ISIN &rarr; get NSE symbol, BSE code, instrument tokens, lot sizes, circuit limits &mdash; all from one call.</p>
+  <p style="margin-bottom:0;"><strong>2. Portfolio Integration:</strong> Being able to say &ldquo;scan my holdings&rdquo; and cross-reference with fundamental data from other sources creates the most compelling experience for a personal financial agent.</p>
+</div>
+
+<div class="footer">
+  <p>Assessment based on repository analysis &mdash; February 2026</p>
+</div>
+
+</body>
+</html>

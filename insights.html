@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Becomes Possible — Insights Unlocked by an Indian Financial Data API</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --accent: #f59e0b;
+    --accent-dim: #92400e;
+    --green: #34d399;
+    --green-dim: #065f46;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --purple: #a78bfa;
+    --border: #334155;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+  }
+  h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    background: linear-gradient(135deg, var(--accent), #fbbf24, #f97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin-bottom: 3rem;
+    line-height: 1.6;
+  }
+  h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 3.5rem;
+    margin-bottom: 1rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+  h4 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  p { margin-bottom: 1rem; }
+  strong { color: #f8fafc; }
+  ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+  li { margin-bottom: 0.4rem; color: var(--text-secondary); }
+  li strong { color: var(--text); }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .hero-box {
+    background: linear-gradient(135deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+  .hero-box .shift {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .hero-box .before, .hero-box .after {
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .hero-box .before { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2); }
+  .hero-box .after { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.2); }
+  .hero-box .arrow { font-size: 1.5rem; color: var(--accent); }
+  @media (max-width: 600px) {
+    .hero-box .shift { grid-template-columns: 1fr; }
+    .hero-box .arrow { text-align: center; }
+  }
+
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 1.25rem 0;
+    transition: border-color 0.2s;
+  }
+  .insight-card:hover { border-color: var(--accent); }
+  .insight-card .question {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1rem;
+    font-style: italic;
+  }
+
+  .query-example {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: var(--green);
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    line-height: 1.5;
+  }
+  .query-example::before {
+    content: '> ';
+    color: var(--text-secondary);
+  }
+
+  .why-box {
+    background: rgba(245,158,11,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.85rem 1rem;
+    border-radius: 0 8px 8px 0;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+  .why-box strong { color: var(--accent); }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+  @media (max-width: 600px) { .category-grid { grid-template-columns: 1fr; } }
+  .flag-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .flag-card h4 { margin-top: 0; }
+
+  .lifecycle {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  @media (max-width: 600px) { .lifecycle { grid-template-columns: 1fr; } }
+  .lifecycle-phase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .lifecycle-phase h4 {
+    margin-top: 0;
+    color: var(--accent);
+    font-size: 0.8rem;
+  }
+  .lifecycle-phase ol { padding-left: 1.25rem; }
+  .lifecycle-phase li { font-size: 0.88rem; margin-bottom: 0.35rem; }
+
+  .speed-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+  .speed-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+  }
+  .speed-item .task { font-size: 0.9rem; }
+  .speed-item .time {
+    font-weight: 700;
+    color: var(--green);
+    font-family: 'SF Mono', monospace;
+    font-size: 0.85rem;
+  }
+
+  .honest-box {
+    background: rgba(248,113,113,0.06);
+    border: 1px solid rgba(248,113,113,0.15);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 2rem 0;
+  }
+  .honest-box h3 { color: var(--red); margin-top: 0; }
+  .honest-box li { color: var(--text-secondary); }
+
+  .meta-insight {
+    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(249,115,22,0.05));
+    border: 1px solid var(--accent-dim);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem 0;
+    text-align: center;
+  }
+  .meta-insight .big {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    line-height: 1.4;
+  }
+  .meta-insight p { color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 3rem 0;
+  }
+  .footer {
+    margin-top: 4rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+
+<h1>What Becomes Possible</h1>
+<p class="subtitle">If the data sources from the Indian financial data landscape research were unified into a single API (or an Indian Dexter agent stitched them together), what would a user actually be able to <em>do</em>? What decisions become faster, better, or possible for the first time?</p>
+
+<!-- THE SHIFT -->
+<div class="hero-box">
+  <h3 style="margin-top:0; color:var(--text);">The Fundamental Shift</h3>
+  <p style="color:var(--text-secondary);">Today, an Indian retail investor doing serious analysis has to open 7 tabs (Screener, Trendlyne, MoneyControl, BSE, company IR page, broker app, spreadsheet) per company. That&rsquo;s 30&ndash;60 minutes of tab-juggling. For 3&ndash;5 companies, it&rsquo;s half a day.</p>
+  <div class="shift">
+    <div class="before">
+      <strong style="color:var(--red);">Today</strong><br>
+      7 tabs &bull; 30&ndash;60 min per company<br>
+      2&ndash;3 companies researched per week
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div class="after">
+      <strong style="color:var(--green);">With unified data</strong><br>
+      1 query &bull; 30 seconds per company<br>
+      100+ questions per hour
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 1 -->
+<h2><span class="num">1</span> Earnings Analysis</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;Did the company beat or miss expectations?&rdquo;</div>
+  <ul>
+    <li>Compare reported quarterly EPS and revenue against consensus analyst estimates</li>
+    <li>See the <strong>magnitude</strong> of beat/miss (5% vs. 50% tells different stories)</li>
+    <li>Track beat/miss patterns over time &mdash; consistent under-promising?</li>
+    <li>Compare against peer companies in the same quarter</li>
+  </ul>
+  <div class="query-example">Infosys just reported Q3 FY2026 results. How did revenue and EPS compare to analyst estimates? How does this compare to TCS and Wipro?</div>
+  <div class="why-box">
+    <strong>Why this matters for India:</strong> IT companies report in batches (TCS first, then Infosys, then Wipro/HCL). Instant cross-batch comparison is valuable. Pharma companies have lumpy earnings from FDA approvals &mdash; tracking patterns separates noise from signal.
+  </div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 2 -->
+<h2><span class="num">2</span> Promoter &amp; Insider Activity</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;Are the people who know the most buying or selling?&rdquo;</div>
+  <ul>
+    <li>Track promoter buying/selling in the <strong>30&ndash;90 days before an earnings report</strong></li>
+    <li>Flag when promoters are <strong>pledging</strong> shares as collateral (a red flag &mdash; forced selling can crash the stock)</li>
+    <li>Compare promoter holding trends across quarters &mdash; slow dilution?</li>
+    <li>Detect <strong>creeping acquisitions</strong> (potential takeover signals)</li>
+    <li>Flag insider buying clusters (3+ insiders in one week = statistically significant)</li>
+  </ul>
+  <div class="query-example">Show me all Adani group companies where promoter pledging has increased in the last 2 quarters</div>
+  <div class="query-example">Which Nifty 50 companies had insider buying in the last 30 days before their quarterly results?</div>
+  <div class="why-box">
+    <strong>Uniquely Indian:</strong> Promoter holding is a first-class concept. A promoter reducing from 72% to 65% over 2 years tells a story. Pledging has caused spectacular crashes (Satyam, Cafe Coffee Day). SEBI requires disclosures but the data is scattered with no aggregated view.
+  </div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 3 -->
+<h2><span class="num">3</span> Management Quality Assessment</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;Is management saying what they&rsquo;re actually doing?&rdquo;</div>
+  <ul>
+    <li>Extract forward guidance from earnings calls, compare to actual results next quarter</li>
+    <li>Track <strong>guidance accuracy</strong> over 8&ndash;12 quarters</li>
+    <li>Cross-reference MD&amp;A from annual reports against actual performance</li>
+    <li>Detect <strong>tone shifts</strong> in earnings calls (confident CEO starts hedging = signal)</li>
+    <li>Compare capex guidance vs. actual spending</li>
+  </ul>
+  <div class="query-example">Compare management tone in Zomato's earnings calls from Q1 FY2025 vs Q1 FY2026 &mdash; has the profitability narrative changed?</div>
+  <div class="why-box">
+    <strong>Why this matters:</strong> Indian mid/small-caps have less analyst coverage. Management&rsquo;s own statements are the primary forward-looking source. IPO-era companies (Zomato, Paytm, Nykaa) are in "prove it" mode.
+  </div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 4 -->
+<h2><span class="num">4</span> Peer Comparison &amp; Sector Analysis</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;How does this company stack up against its sector?&rdquo;</div>
+  <ul>
+    <li>Instant side-by-side financials (revenue growth, margins, ROE, debt/equity) for 5&ndash;10 peers</li>
+    <li>Identify the outlier &mdash; fastest grower? Deteriorating margins?</li>
+    <li>Sector-wide promoter holding analysis</li>
+    <li>Cross-sector valuation comparisons</li>
+    <li>Track results across a sector as they come in during earnings season</li>
+  </ul>
+  <div class="query-example">Compare revenue growth, operating margins, and ROE for the top 5 Indian private banks over the last 8 quarters</div>
+  <div class="query-example">Which auto company &mdash; Tata Motors, M&amp;M, or Maruti &mdash; has the best ROCE trend over 3 years?</div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 5 -->
+<h2><span class="num">5</span> Risk Detection &amp; Red Flags</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;What should I be worried about before the market figures it out?&rdquo;</div>
+
+  <div class="category-grid">
+    <div class="flag-card">
+      <h4 style="color:var(--red);">Balance Sheet</h4>
+      <ul>
+        <li>Rising debt-to-equity QoQ</li>
+        <li>Negative OCF but positive profits</li>
+        <li>Receivables growing faster than revenue</li>
+        <li>Deteriorating interest coverage</li>
+      </ul>
+    </div>
+    <div class="flag-card">
+      <h4 style="color:var(--red);">Promoter</h4>
+      <ul>
+        <li>Sudden pledging increase</li>
+        <li>Selling for "personal needs"</li>
+        <li>Holding falling below 50%</li>
+        <li>Related party txns increasing</li>
+      </ul>
+    </div>
+    <div class="flag-card">
+      <h4 style="color:var(--red);">Governance</h4>
+      <ul>
+        <li>Auditor changes (Big 4 &rarr; small firm)</li>
+        <li>Qualified audit opinions</li>
+        <li>Board resignations in clusters</li>
+        <li>Delayed quarterly filings</li>
+      </ul>
+    </div>
+    <div class="flag-card">
+      <h4 style="color:var(--red);">Market Structure</h4>
+      <ul>
+        <li>FII selling + promoter selling together</li>
+        <li>Increasing short interest</li>
+        <li>Price diverging from peer group</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="query-example">Nifty 500 companies where debt-to-equity increased &gt;50% in the last year while revenue growth was flat or negative</div>
+  <div class="query-example">Flag any company where operating cash flow has been negative for 3+ quarters despite reporting profits</div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 6 -->
+<h2><span class="num">6</span> IPO &amp; Listing Analysis</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;Is this newly listed company worth holding?&rdquo;</div>
+  <ul>
+    <li>Compare IPO prospectus projections against actual post-listing performance</li>
+    <li>Track <strong>lock-in expiry dates</strong> &mdash; selling pressure spikes when lock-ins end</li>
+    <li>Monitor post-IPO margin evolution (many optimize financials pre-IPO)</li>
+    <li>Compare post-IPO promoter holding changes against peers</li>
+  </ul>
+  <div class="query-example">Show me all IPOs from 2024 where promoter holding has decreased by more than 5% since listing</div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 7 -->
+<h2><span class="num">7</span> Macro-Micro Linkage</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;How do macro trends translate to specific companies?&rdquo;</div>
+  <p style="color:var(--text-secondary);">Combining MoSPI macro data with company financials &mdash; something <strong>no existing Indian tool does</strong>:</p>
+  <ul>
+    <li><strong>CPI + FMCG:</strong> When rural food inflation rises, do ITC/HUL/Dabur see volume declines?</li>
+    <li><strong>IIP + Industrials:</strong> When industrial production drops, which capital goods companies (L&amp;T, Siemens) see order weakness first?</li>
+    <li><strong>PLFS + Consumer:</strong> When urban employment improves, do Titan/Trent/DMart see revenue acceleration?</li>
+    <li><strong>WPI + Input costs:</strong> When metal WPI rises, do auto companies see margin compression 1&ndash;2 quarters later?</li>
+    <li><strong>GDP + Banking:</strong> When GDP slows, do banks see rising NPAs with a 2&ndash;3 quarter lag?</li>
+  </ul>
+  <div class="query-example">CPI food inflation has been above 8% for 3 months. How has FMCG revenue growth historically correlated with high food inflation periods?</div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 8 -->
+<h2><span class="num">8</span> Portfolio-Level Intelligence</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;What&rsquo;s happening across everything I own?&rdquo;</div>
+  <p style="color:var(--text-secondary);">Combining Kite Connect portfolio data with fundamental data:</p>
+  <ul>
+    <li>Scan entire portfolio for earnings surprises</li>
+    <li>Aggregate insider activity across all holdings</li>
+    <li>Portfolio-level risk assessment (% in companies with rising debt)</li>
+    <li>Earnings calendar for upcoming reports in your portfolio</li>
+    <li>Concentration risk alerts</li>
+  </ul>
+  <div class="query-example">Scan my Zerodha holdings. For each stock, show the latest quarterly result, beat/miss status, and any insider activity in the last 30 days</div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 9 -->
+<h2><span class="num">9</span> Event-Driven Research</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;Something just happened &mdash; what does it mean for my investments?&rdquo;</div>
+  <ul>
+    <li><strong>RBI rate cut:</strong> Which banks are most rate-sensitive? How did NIMs change after the last 3 cuts?</li>
+    <li><strong>Budget capex boost:</strong> Railways allocation up &rarr; pull financials for IRCTC, RVNL, Titagarh</li>
+    <li><strong>SEBI regulation:</strong> MF expense ratio change &rarr; revenue/margin impact on AMC stocks</li>
+    <li><strong>Oil spike:</strong> Which Indian companies (OMCs, airlines, paint) are most exposed?</li>
+  </ul>
+  <div class="query-example">RBI just cut the repo rate by 25bps. Show me NIMs for HDFC Bank, ICICI, SBI, Kotak for the last 8 quarters. How did NIMs change after the last 3 rate cuts?</div>
+</div>
+
+<hr>
+
+<!-- CATEGORY 10 -->
+<h2><span class="num">10</span> Screening &amp; Discovery</h2>
+
+<div class="insight-card">
+  <div class="question">&ldquo;Find me companies I haven&rsquo;t thought of yet&rdquo;</div>
+  <div class="query-example">Indian companies with &gt;20% revenue growth for 4 consecutive quarters, ROE &gt;15%, and promoter holding &gt;60%</div>
+  <div class="query-example">Small-caps (mcap &lt;5000 Cr) where insider buying exceeded Rs 10 Cr in the last quarter</div>
+  <div class="query-example">Companies that mentioned 'capacity expansion' in their latest earnings call, with capex-to-sales ratio increasing</div>
+  <div class="why-box">
+    <strong>Why cross-dimensional screening is powerful:</strong> Screener.in screens on financials. Trendlyne screens on insider trades. But nobody screens on financials + insider trades + earnings call keywords + promoter holding + analyst estimates <em>simultaneously</em>. That&rsquo;s where the best ideas hide.
+  </div>
+</div>
+
+<hr>
+
+<!-- PERSONAL USE CASES -->
+<h2 style="margin-top:3.5rem;"><span class="num" style="background:var(--green-dim);color:var(--green);">You</span> For You, Specifically</h2>
+
+<div class="lifecycle">
+  <div class="lifecycle-phase">
+    <h4>Before You Buy</h4>
+    <ol>
+      <li><strong>Full dossier in 30s:</strong> 8-quarter trends, guidance accuracy, insider activity, promoter holding, risk flags</li>
+      <li><strong>"Buy the dip?" analysis:</strong> Was the drop earnings miss? Insider selling? Sector-wide? Or noise?</li>
+      <li><strong>IPO analysis:</strong> Prospectus claims vs. available data</li>
+    </ol>
+  </div>
+  <div class="lifecycle-phase">
+    <h4>While You Hold</h4>
+    <ol start="4">
+      <li><strong>Earnings autopilot:</strong> Auto-scan portfolio against results each quarter</li>
+      <li><strong>Risk monitoring:</strong> Continuous scan for rising debt, falling margins, pledging increases</li>
+      <li><strong>Rebalancing signals:</strong> Holdings deteriorating vs. sector</li>
+    </ol>
+  </div>
+  <div class="lifecycle-phase">
+    <h4>Before You Sell</h4>
+    <ol start="7">
+      <li><strong>Sell signal convergence:</strong> Promoter selling + negative surprise + deteriorating margins</li>
+      <li><strong>Tax-loss harvesting:</strong> March year-end: unrealized losses + deteriorating fundamentals</li>
+      <li><strong>Exit validation:</strong> "Show me counter-arguments from the data"</li>
+    </ol>
+  </div>
+</div>
+
+<hr>
+
+<!-- META INSIGHT -->
+<div class="meta-insight">
+  <div class="big">The bottleneck shifts from<br>&ldquo;how do I get the data?&rdquo; to &ldquo;what questions should I ask?&rdquo;</div>
+  <p>An investor who can ask 100 questions in the time it used to take to answer 1 will find things that others miss. Not because they&rsquo;re smarter, but because they&rsquo;re faster. In markets, the speed of <em>understanding</em> is the edge.</p>
+</div>
+
+<h3>Speed of Understanding</h3>
+<div class="speed-grid">
+  <div class="speed-item"><span class="task">Research one company</span><span class="time">30 sec</span></div>
+  <div class="speed-item"><span class="task">Compare 5 peers</span><span class="time">2 min</span></div>
+  <div class="speed-item"><span class="task">Scan 15-stock portfolio</span><span class="time">5 min</span></div>
+  <div class="speed-item"><span class="task">Screen 500 companies</span><span class="time">10 sec</span></div>
+</div>
+
+<hr>
+
+<!-- HONEST -->
+<div class="honest-box">
+  <h3>What This Does NOT Solve</h3>
+  <ol>
+    <li><strong>Predict the future.</strong> Data shows what happened and what&rsquo;s happening. Not what will happen.</li>
+    <li><strong>Replace judgment.</strong> Pledging at 40% is a fact. Buy or sell is judgment.</li>
+    <li><strong>Eliminate behavioral errors.</strong> All the data in the world can&rsquo;t stop panic-selling at the bottom.</li>
+    <li><strong>Capture qualitative factors.</strong> Management integrity, culture, regulatory relationships &mdash; not in any API.</li>
+    <li><strong>Guarantee accuracy.</strong> Companies can misreport. Structured data is only as honest as the filing.</li>
+    <li><strong>Cover unlisted companies.</strong> Private companies and the informal economy are invisible.</li>
+  </ol>
+  <p style="margin-top:1rem; margin-bottom:0; color:var(--text-secondary); font-style:italic;">The tool makes you faster and better-informed. It doesn&rsquo;t make you right.</p>
+</div>
+
+<div class="footer">
+  <p>Research &amp; analysis &mdash; February 2026</p>
+</div>
+
+</body>
+</html>

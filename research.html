@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indian Financial Data API Landscape — Comprehensive Research</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --text: #1c1917;
+    --text-secondary: #57534e;
+    --accent: #c2410c;
+    --accent-light: #fff7ed;
+    --border: #e7e5e4;
+    --code-bg: #f5f5f4;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --yellow: #a16207;
+    --yellow-bg: #fefce8;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+  h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-secondary);
+  }
+  p { margin-bottom: 1rem; }
+  .subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+    font-style: italic;
+  }
+  .executive-summary {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    padding: 1.5rem;
+    border-radius: 0 8px 8px 0;
+    margin: 2rem 0;
+  }
+  .executive-summary p { margin-bottom: 0.75rem; }
+  .executive-summary p:last-child { margin-bottom: 0; }
+  strong { font-weight: 700; }
+  ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.9rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  th {
+    background: var(--code-bg);
+    font-weight: 600;
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 2px solid var(--border);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+  td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:hover td { background: #fafaf9; }
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    background: var(--code-bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+  pre {
+    background: #1c1917;
+    color: #e7e5e4;
+    padding: 1.25rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 1.25rem 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin: 1rem 0;
+  }
+  .card h4 { margin-top: 0; }
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  @media (max-width: 700px) { .card-grid { grid-template-columns: 1fr; } }
+  .rec-box {
+    background: #1c1917;
+    color: #e7e5e4;
+    padding: 1.25rem;
+    border-radius: 8px;
+    margin: 1.25rem 0;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+  .rec-box .label {
+    color: #a8a29e;
+    display: inline-block;
+    min-width: 100px;
+  }
+  .rec-box .value { color: #fbbf24; }
+  .rec-box .note { color: #78716c; font-style: italic; }
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+  }
+  .toc h3 { margin-top: 0; margin-bottom: 0.75rem; }
+  .toc ol { margin-bottom: 0; }
+  .toc li { margin-bottom: 0.3rem; }
+  .toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .toc a:hover { text-decoration: underline; }
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 3rem 0;
+  }
+  .verdict {
+    background: var(--blue-bg);
+    border-left: 3px solid var(--blue);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  .callout-warn {
+    background: var(--yellow-bg);
+    border-left: 3px solid var(--yellow);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1rem 0;
+  }
+  .callout-good {
+    background: var(--green-bg);
+    border-left: 3px solid var(--green);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1rem 0;
+  }
+  .source-item {
+    border-left: 3px solid var(--border);
+    padding-left: 1rem;
+    margin: 1.25rem 0;
+  }
+  .source-item h4 { margin-top: 0; color: var(--text); }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+
+<h1>Indian Financial Data API Landscape</h1>
+<p class="subtitle">Comprehensive Research &mdash; February 21, 2026<br>
+Adapting <a href="https://github.com/virattt/dexter" style="color:var(--accent)">Dexter</a> (a US financial analysis agent) for Indian markets.</p>
+
+<div class="toc">
+  <h3>Table of Contents</h3>
+  <ol>
+    <li><a href="#summary">Executive Summary</a></li>
+    <li><a href="#financials">Financial Statements</a></li>
+    <li><a href="#estimates">Analyst Consensus Estimates</a></li>
+    <li><a href="#insider">Insider Trading &amp; Promoter Holdings</a></li>
+    <li><a href="#filings">Regulatory Filings &amp; Annual Reports</a></li>
+    <li><a href="#transcripts">Earnings Call Transcripts</a></li>
+    <li><a href="#price">Market Price Data</a></li>
+    <li><a href="#news">Financial News &amp; Market Reaction</a></li>
+    <li><a href="#macro">Macro-Economic Data</a></li>
+    <li><a href="#fintech">Indian Fintech Platforms (No API)</a></li>
+    <li><a href="#tickers">Ticker Mapping Challenge</a></li>
+    <li><a href="#xbrl">XBRL in India</a></li>
+    <li><a href="#oss">Open Source Ecosystem</a></li>
+    <li><a href="#stack">Assembled Stack for Indian Dexter</a></li>
+    <li><a href="#comparison">India vs. US Comparison</a></li>
+    <li><a href="#opportunity">The Startup Opportunity</a></li>
+  </ol>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<h2 id="summary">Executive Summary</h2>
+
+<div class="executive-summary">
+  <p><strong>There is no single Indian API equivalent to the US Financial Datasets API.</strong> The Indian financial data ecosystem is fragmented across multiple regulators (BSE, NSE, MCA, SEBI), none of whom offer public developer APIs. Rich data exists on platforms like Tijori Finance, Trendlyne, Screener.in, and MoneyControl &mdash; but none expose it programmatically.</p>
+</div>
+
+<p>However, the situation is better than expected:</p>
+<ul>
+  <li><span class="badge badge-green">Solved</span> <strong>Financial statements</strong> &mdash; via <code>yfinance</code>, <code>nselib</code>, and BSE XBRL filings</li>
+  <li><span class="badge badge-green">Solved</span> <strong>Market price data</strong> &mdash; via broker APIs (Kite Connect, Dhan, ICICI Breeze)</li>
+  <li><span class="badge badge-green">Solved</span> <strong>Macro-economic data</strong> &mdash; via MoSPI API and RBI</li>
+  <li><span class="badge badge-yellow">Partial</span> <strong>Earnings call transcripts</strong> &mdash; via Screener.in scraping</li>
+  <li><span class="badge badge-yellow">Partial</span> <strong>Insider trading</strong> &mdash; requires BSE scraping but data exists</li>
+  <li><span class="badge badge-red">Gap</span> <strong>Analyst estimates</strong> &mdash; no free structured API exists</li>
+</ul>
+
+<p>Building an Indian Dexter requires stitching together <strong>5&ndash;7 data sources</strong> instead of 1, with a mix of APIs, scrapers, XBRL parsers, and PDF extractors.</p>
+
+<hr>
+
+<!-- 1. FINANCIAL STATEMENTS -->
+<h2 id="financials">1. Financial Statements</h2>
+
+<div class="source-item">
+  <h4>yfinance (Yahoo Finance) <span class="badge badge-green">Best Free Start</span></h4>
+  <div class="meta-row">
+    <span class="badge badge-green">Free</span>
+    <span class="badge badge-blue">Python</span>
+  </div>
+  <p><strong>Coverage:</strong> NSE (<code>.NS</code>) and BSE (<code>.BO</code>) tickers<br>
+  <strong>Data:</strong> Income statements, balance sheets, cash flow statements (quarterly + annual)<br>
+  <strong>Format:</strong> pandas DataFrames<br>
+  <strong>Reliability:</strong> Unofficial &mdash; Yahoo can break it anytime. 12,000+ GitHub stars.<br>
+  <strong>Usage:</strong> <code>yf.Ticker("RELIANCE.NS").financials</code></p>
+</div>
+
+<div class="source-item">
+  <h4>nselib <span class="badge badge-green">Best OSS for NSE</span></h4>
+  <div class="meta-row">
+    <span class="badge badge-green">Free</span>
+    <span class="badge badge-blue">Python</span>
+  </div>
+  <p><strong>Coverage:</strong> NSE-listed companies only<br>
+  <strong>Data:</strong> Has <code>financial_results_for_equity()</code> &mdash; rare for Indian OSS<br>
+  <strong>Version:</strong> v2.4.3 (Feb 2026), actively maintained<br>
+  <strong>Also provides:</strong> Bulk deals, block deals, corporate actions, FII/DII stats, derivatives</p>
+</div>
+
+<div class="source-item">
+  <h4>BSE XBRL <span class="badge badge-blue">Most Reliable</span></h4>
+  <div class="meta-row">
+    <span class="badge badge-green">Free</span>
+    <span class="badge badge-yellow">Scraping Required</span>
+  </div>
+  <p><strong>Coverage:</strong> All BSE-listed companies<br>
+  <strong>Data:</strong> Quarterly results in XBRL &mdash; both standalone ("Std XBRL") and consolidated ("Con XBRL")<br>
+  <strong>Format:</strong> XBRL/XML conforming to Indian taxonomy (Ind-AS based)<br>
+  <strong>Access:</strong> ASP.NET postback forms. Requires Playwright scraping. No REST URL.<br>
+  <strong>Why it matters:</strong> The closest thing India has to EDGAR&rsquo;s structured data. Line-item financial data in parseable XML.</p>
+</div>
+
+<div class="source-item">
+  <h4>EODHD <span class="badge badge-yellow">Best Commercial</span></h4>
+  <div class="meta-row">
+    <span class="badge badge-red">$59.99/mo</span>
+    <span class="badge badge-blue">REST API</span>
+  </div>
+  <p><strong>Coverage:</strong> Claims 60+ global exchanges including India<br>
+  <strong>Data:</strong> Income statements, balance sheets, cash flow, earnings, ratios<br>
+  <strong>Historical depth:</strong> 20+ years for major companies<br>
+  <strong>Rate limits:</strong> 100K+ API calls/day<br>
+  <strong>Caveat:</strong> Indian coverage breadth needs verification</p>
+</div>
+
+<div class="source-item">
+  <h4>Alpha Vantage <span class="badge badge-yellow">Needs Testing</span></h4>
+  <p><strong>Coverage:</strong> BSE tickers confirmed (<code>RELIANCE.BSE</code>). Fundamental data <strong>unverified for India</strong>.<br>
+  <strong>Cost:</strong> Free (25 calls/day), paid from $49.99/mo<br>
+  <strong>Action:</strong> Test fundamental endpoints with 10 large-cap tickers before committing.</p>
+</div>
+
+<div class="source-item">
+  <h4>Screener.in <span class="badge badge-yellow">No API</span></h4>
+  <p><strong>Coverage:</strong> 5,000+ Indian companies, 10+ years annual data<br>
+  <strong>Scrapers exist:</strong> <code>screener-scraper-pro</code> (npm), <code>stock-scraper</code> (Python)<br>
+  <strong>Data source:</strong> C-MOTS Internet Technologies</p>
+</div>
+
+<div class="rec-box">
+  <span class="label">Prototype:</span> <span class="value">yfinance</span> <span class="note">(free, fast, covers most companies)</span><br>
+  <span class="label">Supplement:</span> <span class="value">nselib</span> <span class="note">(NSE-specific financial results)</span><br>
+  <span class="label">Validate:</span> <span class="value">Alpha Vantage</span> <span class="note">(free key, cross-check data quality)</span><br>
+  <span class="label">Production:</span> <span class="value">BSE XBRL scraper</span> <span class="note">(most reliable structured source)</span><br>
+  <span class="label">Fallback:</span> <span class="value">EODHD</span> <span class="note">($59.99/month, commercial reliability)</span>
+</div>
+
+<hr>
+
+<!-- 2. ANALYST ESTIMATES -->
+<h2 id="estimates">2. Analyst Consensus Estimates</h2>
+
+<div class="callout-warn">
+  <strong>This is the hardest unsolved gap in Indian markets.</strong> No free structured API exists for consensus estimates on Indian stocks.
+</div>
+
+<div class="source-item">
+  <h4>Wisesheets <span class="badge badge-yellow">Most Promising Affordable</span></h4>
+  <p><strong>Coverage:</strong> Lists NSE (India) as supported<br>
+  <strong>Data:</strong> EPS, revenue estimates, financial statements<br>
+  <strong>Format:</strong> Google Sheets / Excel add-on only &mdash; no REST API<br>
+  <strong>Cost:</strong> $60&ndash;120/year<br>
+  <strong>Caveat:</strong> Standardized to US GAAP taxonomy &mdash; may not fit Ind-AS well</p>
+</div>
+
+<div class="source-item">
+  <h4>Trendlyne Forecaster <span class="badge badge-yellow">Richest Indian Source</span> <span class="badge badge-red">No API</span></h4>
+  <p><strong>Data:</strong> Target prices, EPS estimates, revenue estimates, buy/sell/hold counts<br>
+  <strong>Coverage:</strong> India-focused, comprehensive<br>
+  <strong>Access:</strong> Web UI only. Subscription-based. Scraping possible but fragile.</p>
+</div>
+
+<div class="source-item">
+  <h4>Simply Wall St <span class="badge badge-red">No API</span></h4>
+  <p><strong>Coverage:</strong> <strong>5,451 Indian companies</strong> &mdash; sourced from S&P Global Market Intelligence<br>
+  <strong>Data:</strong> 51 analysts covering Reliance, earnings growth forecasts, fair value</p>
+</div>
+
+<div class="source-item">
+  <h4>LSEG I/B/E/S <span class="badge badge-blue">Gold Standard</span></h4>
+  <p><strong>Coverage:</strong> 90+ countries, 23,000+ companies, India confirmed<br>
+  <strong>Data:</strong> 360+ measures from 950+ firms and 19,000+ analysts<br>
+  <strong>Cost:</strong> $10K&ndash;$100K+/year (enterprise only)</p>
+</div>
+
+<div class="rec-box">
+  <span class="label">Step 1:</span> <span class="value">yfinance</span> <span class="note">test with top-20 large caps (free, 5 min)</span><br>
+  <span class="label">Step 2:</span> <span class="value">Wisesheets</span> <span class="note">$60/year, test NSE estimate functions</span><br>
+  <span class="label">Step 3:</span> <span class="value">FMP + EODHD</span> <span class="note">free API keys, test estimate endpoints</span><br>
+  <span class="label">Step 4:</span> <span class="value">Trendlyne scraping</span> <span class="note">if APIs fail (richest Indian source)</span><br>
+  <span class="label">Step 5:</span> <span class="value">LSEG I/B/E/S</span> <span class="note">enterprise use ($10K+/year)</span>
+</div>
+
+<hr>
+
+<!-- 3. INSIDER TRADING -->
+<h2 id="insider">3. Insider Trading &amp; Promoter Holdings</h2>
+
+<h3>Insider Trading (SEBI PIT Disclosures)</h3>
+
+<div class="source-item">
+  <h4>BSE <span class="badge badge-yellow">Most Accessible</span></h4>
+  <p><strong>Data:</strong> PIT disclosures &mdash; name, designation, buy/sell, shares, price, date<br>
+  <strong>Access:</strong> Web search with Excel download. Queryable in 90-day windows.<br>
+  <strong>Technical:</strong> ASP.NET postback forms. Old API deprecated (301s).<br>
+  <strong>Approach:</strong> Playwright scraper &rarr; Excel download &rarr; parse</p>
+</div>
+
+<div class="source-item">
+  <h4>NSE <span class="badge badge-red">Fragile</span></h4>
+  <p><strong>Endpoints:</strong> <code>/api/corporates-pit</code> &mdash; undocumented internal REST API<br>
+  <strong>Access:</strong> Cookie-based session management. NSE aggressively blocks automation.</p>
+</div>
+
+<h3>Promoter Holdings &amp; Pledging</h3>
+
+<div class="source-item">
+  <h4>NSE XBRL Archives <span class="badge badge-blue">Best Structured</span></h4>
+  <p><strong>Data:</strong> Quarterly shareholding patterns &mdash; promoter %, public %, FII %, DII %, pledge %<br>
+  <strong>GitHub repos:</strong> <code>nse_shareholding_patterns</code>, <code>NSE-Shareholding-Patterns-Scraper</code></p>
+</div>
+
+<div class="rec-box">
+  <span class="label">Insider:</span> <span class="value">BSE Playwright scraper</span> <span class="note">(primary) &rarr; NSE API (fallback)</span><br>
+  <span class="label">Holdings:</span> <span class="value">NSE XBRL parsing</span> <span class="note">(quarterly promoter/FII/DII splits)</span><br>
+  <span class="label">Deals:</span> <span class="value">nselib</span> <span class="note">(bulk_deal_data, block_deals_data)</span><br>
+  <span class="label">Schedule:</span> <span class="value">Daily cron</span> <span class="note">(insider trades), quarterly (shareholding)</span>
+</div>
+
+<hr>
+
+<!-- 4. FILINGS -->
+<h2 id="filings">4. Regulatory Filings &amp; Annual Reports</h2>
+
+<div class="callout-warn">
+  <strong>India has no equivalent of SEC EDGAR.</strong> Filings are split across BSE, NSE, MCA, and SEBI &mdash; none offer public APIs.
+</div>
+
+<table>
+  <thead><tr><th>Regulator</th><th>What They Host</th><th>API?</th></tr></thead>
+  <tbody>
+    <tr><td>BSE</td><td>Quarterly results (XBRL), annual reports (PDF), announcements</td><td>No (old API deprecated)</td></tr>
+    <tr><td>NSE</td><td>Financial results (PDF), annual reports, shareholding patterns</td><td>No (undocumented, blocks automation)</td></tr>
+    <tr><td>MCA</td><td>Annual returns, financial statements (XBRL), director info</td><td>No (CAPTCHAs, login required)</td></tr>
+    <tr><td>SEBI</td><td>Regulatory orders, circulars only</td><td>No</td></tr>
+  </tbody>
+</table>
+
+<div class="callout-good">
+  <strong>Key finding:</strong> Quarterly results <em>are</em> available as structured XBRL from BSE. Annual financial statements are mandated in XBRL via MCA (Form AOC-4). Annual reports remain PDF-only.
+</div>
+
+<div class="rec-box">
+  <span class="label">Quarterly:</span> <span class="value">BSE XBRL</span> <span class="note">(scraping + parsing, structured &amp; reliable)</span><br>
+  <span class="label">Annual fin:</span> <span class="value">yfinance &rarr; BSE XBRL</span> <span class="note">(quick prototype &rarr; production)</span><br>
+  <span class="label">Ann. reports:</span> <span class="value">PDF pipeline</span> <span class="note">(pdfplumber/PyMuPDF + LLM extraction)</span><br>
+  <span class="label">MCA filings:</span> <span class="value">Tofler / Accord Fintech</span> <span class="note">(per-report or commercial API)</span>
+</div>
+
+<hr>
+
+<!-- 5. TRANSCRIPTS -->
+<h2 id="transcripts">5. Earnings Call Transcripts</h2>
+
+<div class="source-item">
+  <h4>Screener.in <span class="badge badge-green">Best Free Source</span></h4>
+  <p><strong>Verified coverage:</strong> Reliance (since 2016), TCS (~40+), Infosys (24+), HDFC Bank (20+), Sun Pharma (28+), hundreds more<br>
+  <strong>Format:</strong> PDF transcripts, AI summaries, PPT, YouTube links<br>
+  <strong>Scrapers:</strong> <code>pulkitv/stock-scraper</code> (Python), <code>screener-scraper-pro</code> (npm)</p>
+</div>
+
+<div class="source-item">
+  <h4>Quartr <span class="badge badge-blue">Enterprise API</span></h4>
+  <p><strong>Coverage:</strong> 14K+ companies, 27 markets. India unconfirmed.<br>
+  <strong>Format:</strong> Structured JSON with speaker ID, timestamps, MP3 audio<br>
+  <strong>Designed for:</strong> AI/LLM use cases</p>
+</div>
+
+<div class="source-item">
+  <h4>DIY Pipeline</h4>
+  <p><code>yt-dlp</code> &rarr; OpenAI Whisper (handles Indian English) &rarr; <code>pyannote.audio</code> (speaker diarization) &rarr; structured Q&amp;A</p>
+</div>
+
+<hr>
+
+<!-- 6. MARKET PRICE DATA -->
+<h2 id="price">6. Market Price Data</h2>
+
+<div class="callout-good"><strong>This category is well-solved</strong> in India through broker APIs.</div>
+
+<table>
+  <thead><tr><th>Broker</th><th>Real-time</th><th>Historical</th><th>WebSocket</th><th>Cost</th><th>Standout</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Zerodha Kite</strong></td><td>500&ndash;1000/req</td><td>8 intervals</td><td>3000 instruments</td><td>Rs 2,000/mo</td><td>Industry standard</td></tr>
+    <tr><td><strong>Dhan API</strong></td><td>1000/req</td><td>Back to inception</td><td>Yes</td><td>Free w/ account</td><td>Best rate limits</td></tr>
+    <tr><td><strong>ICICI Breeze</strong></td><td>Yes</td><td><strong>10yr 1-sec candles</strong></td><td>Yes</td><td>Free w/ account</td><td>Most granular</td></tr>
+    <tr><td><strong>Upstox</strong></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Free w/ account</td><td>Solid alternative</td></tr>
+  </tbody>
+</table>
+
+<h3>Free / Open Source</h3>
+<table>
+  <thead><tr><th>Library</th><th>Data</th><th>Historical</th><th>Maintained?</th></tr></thead>
+  <tbody>
+    <tr><td><strong>jugaad-data</strong></td><td>NSE equities, F&amp;O, bhavcopy, RBI</td><td>Yes</td><td>v0.29 (Nov 2025) &#10003;</td></tr>
+    <tr><td><strong>yfinance</strong></td><td><code>.NS</code> / <code>.BO</code> tickers</td><td>~60 days intraday</td><td>Yes &#10003;</td></tr>
+    <tr><td><strong>nsetools</strong></td><td>Live NSE quotes</td><td>No candle data</td><td>v2.0.1 (Mar 2025) &#10003;</td></tr>
+    <tr><td><strong>nsepy</strong></td><td>NSE historical</td><td>&mdash;</td><td>Dead (2020) &#10007;</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- 7. NEWS -->
+<h2 id="news">7. Financial News &amp; Market Reaction</h2>
+<table>
+  <thead><tr><th>Source</th><th>Type</th><th>Indian Coverage</th><th>Cost</th></tr></thead>
+  <tbody>
+    <tr><td><strong>GNews</strong></td><td>REST API</td><td>80K+ sources, India included</td><td>EUR 0&ndash;250/mo</td></tr>
+    <tr><td><strong>NewsAPI</strong></td><td>REST API</td><td>150K+ sources, <code>country=in</code> filter</td><td>$0&ndash;1,750/mo</td></tr>
+    <tr><td><strong>Web search</strong></td><td>Search API</td><td>Works for Indian financial news</td><td>Various</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- 8. MACRO -->
+<h2 id="macro">8. Macro-Economic Data</h2>
+
+<div class="callout-good"><strong>Fully solved.</strong> Two excellent sources.</div>
+
+<h3>MoSPI API (Already Configured as MCP Server)</h3>
+<table>
+  <thead><tr><th>Dataset</th><th>Coverage</th></tr></thead>
+  <tbody>
+    <tr><td>PLFS</td><td>Employment, unemployment rate, wages</td></tr>
+    <tr><td>CPI</td><td>Consumer inflation &mdash; 600+ items, state-level</td></tr>
+    <tr><td>IIP</td><td>Industrial production index</td></tr>
+    <tr><td>ASI</td><td>57 factory-sector indicators</td></tr>
+    <tr><td>NAS</td><td>GDP, GVA, national accounts</td></tr>
+    <tr><td>WPI</td><td>Wholesale inflation &mdash; 1,000+ items</td></tr>
+    <tr><td>Energy</td><td>Supply and consumption statistics</td></tr>
+  </tbody>
+</table>
+
+<h3>RBI Database on Indian Economy</h3>
+<p>Daily (LAF, reference rates) &bull; Weekly (forex, reserve money) &bull; Monthly (sectoral credit) &bull; Quarterly (BoP, external debt) &bull; Annual (banking stats)</p>
+
+<hr>
+
+<!-- 9. FINTECH -->
+<h2 id="fintech">9. Indian Fintech Platforms (No API)</h2>
+<p>These platforms have excellent data but <strong>none offer developer APIs</strong>:</p>
+<table>
+  <thead><tr><th>Platform</th><th>Data Richness</th><th>API?</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Tijori Finance</strong></td><td>6,000+ companies, 10yr financials, revenue mix, macro</td><td><span class="badge badge-red">No</span></td></tr>
+    <tr><td><strong>Trendlyne</strong></td><td>Screeners, insider trades, fundamentals, MF, F&amp;O</td><td><span class="badge badge-red">No</span></td></tr>
+    <tr><td><strong>Tickertape</strong></td><td>Financials, ESG, analyst estimates (Pro)</td><td><span class="badge badge-red">No</span></td></tr>
+    <tr><td><strong>Screener.in</strong></td><td>10yr financials, quarterly results, concall transcripts</td><td><span class="badge badge-red">No</span></td></tr>
+    <tr><td><strong>MoneyControl</strong></td><td>Most comprehensive portal &mdash; everything</td><td><span class="badge badge-red">No</span></td></tr>
+    <tr><td><strong>SimplyWall St</strong></td><td>5,451 Indian companies, S&amp;P Global sourced</td><td><span class="badge badge-red">No</span></td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- 10. TICKERS -->
+<h2 id="tickers">10. Ticker Mapping Challenge</h2>
+<table>
+  <thead><tr><th>System</th><th>Example (Reliance)</th><th>Used By</th></tr></thead>
+  <tbody>
+    <tr><td>NSE Symbol</td><td><code>RELIANCE</code></td><td>NSE, most screeners</td></tr>
+    <tr><td>BSE Scrip Code</td><td><code>500325</code></td><td>BSE</td></tr>
+    <tr><td>ISIN</td><td><code>INE002A01018</code></td><td>Cross-exchange, MCA</td></tr>
+    <tr><td>Kite format</td><td><code>NSE:RELIANCE</code></td><td>Zerodha</td></tr>
+    <tr><td>yfinance</td><td><code>RELIANCE.NS</code> / <code>.BO</code></td><td>Yahoo Finance</td></tr>
+  </tbody>
+</table>
+<div class="verdict"><strong>Best mapping resource:</strong> Kite Connect instruments CSV &mdash; contains both NSE and BSE listings with ISIN cross-references. Updated daily.</div>
+
+<hr>
+
+<!-- 11. XBRL -->
+<h2 id="xbrl">11. XBRL in India</h2>
+<p><strong>Who mandates:</strong> MCA (annual statements), BSE (quarterly results), RBI (banking).<br>
+<strong>Taxonomy:</strong> Ind-AS based, maintained by MCA and ICAI.<br>
+<strong>The gap:</strong> No EDGAR-equivalent bulk download. BSE XBRL requires ASP.NET scraping. MCA is behind CAPTCHAs.</p>
+
+<hr>
+
+<!-- 12. OSS -->
+<h2 id="oss">12. Open Source Ecosystem</h2>
+<table>
+  <thead><tr><th>Project</th><th>Stars</th><th>Language</th><th>What It Does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>stock-market-india</strong></td><td>1,000</td><td>JavaScript</td><td>NSE/BSE basic API</td></tr>
+    <tr><td><strong>jugaad-data</strong></td><td>488</td><td>Python</td><td>NSE prices + RBI data</td></tr>
+    <tr><td><strong>nsepython</strong></td><td>336</td><td>Python</td><td>NSE data utilities</td></tr>
+    <tr><td><strong>stock-nse-india</strong></td><td>236</td><td>Node.js</td><td>NSE + MCP server + GraphQL</td></tr>
+    <tr><td><strong>nselib</strong></td><td>140</td><td>Python</td><td>40+ functions incl. financial results</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- 13. STACK -->
+<h2 id="stack">13. Assembled Stack for Indian Dexter</h2>
+
+<h3>Financial Search Subagent</h3>
+<table>
+  <thead><tr><th>Data Need</th><th>Source</th><th>Method</th><th>Reliability</th></tr></thead>
+  <tbody>
+    <tr><td>Financial statements</td><td><code>yfinance</code> &rarr; <code>nselib</code> &rarr; BSE XBRL</td><td>Python + scraper</td><td>Medium &rarr; High</td></tr>
+    <tr><td>Quarterly results</td><td>BSE XBRL</td><td>Scraper + XBRL parser</td><td>High</td></tr>
+    <tr><td>Promoter holding</td><td>NSE XBRL archives</td><td>XBRL parser</td><td>High</td></tr>
+    <tr><td>Insider trades</td><td>BSE web form</td><td>Playwright scraper</td><td>Medium</td></tr>
+    <tr><td>Analyst estimates</td><td>Wisesheets &rarr; Trendlyne</td><td>Sheets / scraper</td><td>Low&ndash;Medium</td></tr>
+  </tbody>
+</table>
+
+<h3>Filings Reader Subagent</h3>
+<table>
+  <thead><tr><th>Data Need</th><th>Source</th><th>Method</th></tr></thead>
+  <tbody>
+    <tr><td>Annual reports</td><td>BSE / Screener.in</td><td>PDF + pdfplumber + LLM</td></tr>
+    <tr><td>Quarterly filings</td><td>BSE XBRL</td><td>XBRL parsing</td></tr>
+  </tbody>
+</table>
+
+<h3>Earnings Call Subagent <span class="badge badge-blue">New</span></h3>
+<table>
+  <thead><tr><th>Data Need</th><th>Source</th><th>Method</th></tr></thead>
+  <tbody>
+    <tr><td>Transcripts</td><td>Screener.in</td><td>Scraper + PDF parsing</td></tr>
+    <tr><td>Audio/Video</td><td>YouTube</td><td>yt-dlp + Whisper</td></tr>
+  </tbody>
+</table>
+
+<h3>Market Data Subagent</h3>
+<table>
+  <thead><tr><th>Data Need</th><th>Source</th><th>Method</th></tr></thead>
+  <tbody>
+    <tr><td>Prices</td><td>Kite Connect / Dhan API</td><td>REST API</td></tr>
+    <tr><td>News/reaction</td><td>GNews / NewsAPI</td><td>REST API</td></tr>
+    <tr><td>Macro context</td><td>MoSPI API</td><td>REST API</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- 14. COMPARISON -->
+<h2 id="comparison">14. India vs. US Comparison</h2>
+<table>
+  <thead><tr><th>Dimension</th><th>US Dexter</th><th>Indian Dexter</th></tr></thead>
+  <tbody>
+    <tr><td>Data sources</td><td>1 primary API</td><td>5&ndash;7 stitched together</td></tr>
+    <tr><td>API calls</td><td>Clean REST</td><td>APIs + scrapers + XBRL + PDF</td></tr>
+    <tr><td>Reliability</td><td>High</td><td>Medium (scrapers break)</td></tr>
+    <tr><td>Caching</td><td>Nice-to-have</td><td>Critical</td></tr>
+    <tr><td>Ticker resolution</td><td>Simple (NVDA)</td><td>Complex (BSE &harr; NSE &harr; ISIN)</td></tr>
+    <tr><td>Filing format</td><td>HTML/XBRL</td><td>PDF + XBRL</td></tr>
+    <tr><td>Analyst estimates</td><td>Commodity data</td><td>Hardest gap</td></tr>
+    <tr><td>Unique concepts</td><td>&mdash;</td><td>Promoter holding, pledging, FY notation</td></tr>
+    <tr><td>Subagents</td><td>3</td><td>4 (+Earnings Call)</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- 15. OPPORTUNITY -->
+<h2 id="opportunity">15. The Startup Opportunity</h2>
+
+<div class="executive-summary">
+  <p><strong>Rich data exists</strong> &mdash; Tijori, Trendlyne, Screener, MoneyControl all have incredible data.</p>
+  <p><strong>None expose it via API</strong> &mdash; all locked behind web interfaces.</p>
+  <p><strong>Broker APIs exist</strong> but only cover price/trading data.</p>
+  <p><strong>The company that builds a clean REST API bundling Indian financials + filings + estimates + insider trades into one developer-friendly endpoint would fill a gap that hundreds of developers are solving with fragile scrapers.</strong></p>
+</div>
+
+<div class="footer">
+  <p>Sources: BSE India, NSE India, MCA21, SEBI, Screener.in, Trendlyne, Tijori Finance, yfinance, nselib, jugaad-data, EODHD, Alpha Vantage, FMP, Wisesheets, Kite Connect, MoSPI, RBI DBIE</p>
+</div>
+
+</body>
+</html>
